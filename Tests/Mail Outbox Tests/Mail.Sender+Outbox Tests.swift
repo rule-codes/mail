@@ -16,7 +16,7 @@
         )
     }
 
-    @Suite
+    @Suite(.timeLimit(.minutes(1)))
     struct `Mail.Sender+Outbox Tests` {
 
         @Test func `letters sent through the outbox appear as numbered files and never overwrite`() async throws {
@@ -31,6 +31,24 @@
                 #expect(names == ["Letter 2.eml", "Letter.eml"])
                 let first = Swift.String(decoding: try File(inner / File.Path.Component("Letter.eml")).read.bytes(), as: UTF8.self)
                 #expect(first.contains("Subject: First"))
+            }
+        }
+
+        @Test func `a batch through the outbox answers one result per letter in order`() async throws {
+            try await File.Directory.temporary { folder in
+                let sender = Mail.Sender.outbox(folder: folder.path)
+                let results = await sender.send([try letter("One"), try letter("Two"), try letter("Three")])
+                #expect(results.count == 3)
+                for result in results {
+                    if case .failure = result { Issue.record("a letter was not written") }
+                }
+                let names = try File.Directory(folder.path).files().map(\.name.string).sorted()
+                #expect(names == ["Letter 2.eml", "Letter 3.eml", "Letter.eml"])
+                let third = Swift.String(
+                    decoding: try File(folder.path / File.Path.Component("Letter 3.eml")).read.bytes(),
+                    as: UTF8.self
+                )
+                #expect(third.contains("Subject: Three"))
             }
         }
     }

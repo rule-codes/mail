@@ -12,7 +12,6 @@ Class: library.
 ## Interface
 
 - `Mail.Sender` (`@Interface`): `send(_ letter:)` throws `Mail.Undelivered`; `send(_ letters:)` answers one result per letter, in the same order.
-- `Mail.Sender.sending(_:)` makes a sender from a single send; its batch is that send, letter by letter.
 - `Mail.Undelivered`: `refused`, `unavailable`, `unsupported(Mail.Undelivered.Field)`.
 - `Mail.Sender.outbox(folder:)` writes each letter as a numbered `.eml` file.
 

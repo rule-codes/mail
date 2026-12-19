@@ -6,9 +6,14 @@
     extension Mail.Sender {
 
         public static func outbox(folder: File.Path) -> Mail.Sender {
-            .sending { letter throws(Mail.Undelivered) in
-                try Mail.Outbox(folder: folder).write(letter)
-            }
+            Mail.Sender(
+                sendLetter: { input throws(Mail.Undelivered) in
+                    try Mail.Outbox(folder: folder).write(input.letter)
+                },
+                sendLetters: { input in
+                    Mail.Outbox(folder: folder).write(input.letters)
+                }
+            )
         }
     }
 
@@ -20,6 +25,20 @@
     }
 
     extension Mail.Outbox {
+
+        func write(_ letters: [Email]) -> [Result<Void, Mail.Undelivered>] {
+            var results: [Result<Void, Mail.Undelivered>] = []
+            results.reserveCapacity(letters.count)
+            for letter in letters {
+                do throws(Mail.Undelivered) {
+                    try write(letter)
+                    results.append(.success(()))
+                } catch {
+                    results.append(.failure(error))
+                }
+            }
+            return results
+        }
 
         @discardableResult
         func write(_ letter: Email) throws(Mail.Undelivered) -> File.Path {
