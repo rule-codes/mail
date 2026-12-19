@@ -2,7 +2,6 @@ public import Email
 
 extension Mail.Sender {
 
-    /// A sender that has no batch call of its own: its batch is its single send, letter by letter, in order.
     public static func sending(
         _ send: @escaping @Sendable (Email) async throws(Mail.Undelivered) -> Void
     ) -> Mail.Sender {

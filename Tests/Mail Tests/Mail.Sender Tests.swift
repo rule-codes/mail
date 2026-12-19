@@ -1,8 +1,7 @@
+import IETF_RFC_5322
 import Mail
 import Synchronization
 import Testing
-
-import IETF_RFC_5322
 
 private func letter(_ subject: String) throws -> Email {
     try Email(

@@ -5,7 +5,6 @@
 
     extension Mail.Sender {
 
-        /// A sender that writes each letter as a numbered `.eml` file in `folder`, which it creates, and never overwrites a file.
         public static func outbox(folder: File.Path) -> Mail.Sender {
             .sending { letter throws(Mail.Undelivered) in
                 try Mail.Outbox(folder: folder).write(letter)
@@ -50,7 +49,7 @@
                 do throws(File.System.Write.Atomic.Error) {
                     try File.System.Write.Atomic.write(bytes.span, to: file, options: options)
                     return file
-                } catch where error.isDestinationExists {
+                } catch  where error.isDestinationExists {
                     number += 1
                 } catch {
                     throw .unavailable
