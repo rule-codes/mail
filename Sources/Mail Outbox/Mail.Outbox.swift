@@ -48,7 +48,7 @@
             } catch {
                 switch error {
                 case .header: throw .unsupported(.headers)
-                case .address, .message, .messageID: throw .refused
+                case .address, .contentType, .message, .messageID: throw .refused
                 }
             }
             var bytes: [Byte] = []
