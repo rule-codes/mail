@@ -2,7 +2,7 @@ extension Mail {
 
     public enum Undelivered: Swift.Error, Hashable, Sendable {
 
-        case refused
+        case refused(reason: Swift.String?)
 
         case unavailable
 
