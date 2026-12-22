@@ -44,9 +44,9 @@ let package = Package(
             name: "Mail Outbox Tests",
             dependencies: [
                 .target(name: "Mail Outbox"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "File System", package: "file-system"),
-                .product(name: "File System Test Support", package: "file-system"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["FileSystem"])),
+                .product(name: "File System", package: "file-system", condition: .when(traits: ["FileSystem"])),
+                .product(name: "File System Test Support", package: "file-system", condition: .when(traits: ["FileSystem"])),
             ]
         ),
     ],
