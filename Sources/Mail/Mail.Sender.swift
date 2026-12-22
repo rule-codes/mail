@@ -3,7 +3,7 @@ public import Interface
 
 extension Mail {
 
-    @Interface
+    @Interface(inputConformances: ["Swift.Sendable"])
     public struct Sender: Sender.Interface, Sendable {
         public protocol Interface {
             func send(_ letter: Email) async throws(Mail.Undelivered)
