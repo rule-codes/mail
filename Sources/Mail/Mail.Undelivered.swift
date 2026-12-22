@@ -1,6 +1,6 @@
 extension Mail {
 
-    public enum Undelivered: Swift.Error, Hashable, Sendable {
+    public enum Undelivered: Swift.Error, Hashable {
 
         case refused(reason: Swift.String?)
 
