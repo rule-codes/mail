@@ -104,7 +104,7 @@
             )
             let (_, visit) = try await run { try await $0.send(letter) }
             let expected = try paths(["ann@mail.test", "bob@mail.test", "cas@mail.test", "dee@mail.test"])
-            #expect(visit.letters.map(\.recipients) == [expected])
+            #expect(visit.letters.map(\.envelope.forwardPaths) == [expected])
         }
 
         @Test func `the bytes of the letter have no Bcc line`() async throws {
@@ -113,7 +113,7 @@
             let received = try #require(visit.letters.first)
             #expect(!text(received).lowercased().contains("bcc:"))
             #expect(!text(received).contains("hidden@mail.test"))
-            #expect(received.recipients.count == 2)
+            #expect(received.envelope.recipients.count == 2)
         }
 
         @Test func `of three recipients the refused one is named and the other two get the letter`() async throws {
@@ -126,7 +126,7 @@
                         reason: "taken for ann@mail.test, cas@mail.test, refused bob@mail.test: 550 5.1.1 no such user"
                     )
             )
-            #expect(visit.letters.map(\.recipients) == [try paths(["ann@mail.test", "cas@mail.test"])])
+            #expect(visit.letters.map(\.envelope.forwardPaths) == [try paths(["ann@mail.test", "cas@mail.test"])])
         }
 
         @Test func `a delivery says for each refused recipient why and whether to try again`() async throws {

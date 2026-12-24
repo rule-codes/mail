@@ -8,22 +8,29 @@
             let sender = try Self.mailbox(letter.from, in: .from)
 
             var addresses: [Email.Address] = []
-            var paths: [IETF.RFC.`5321`.Path.Forward] = []
+            var recipients: [IETF.RFC.`5321`.Envelope.Recipient] = []
             let fields: [(Mail.Undelivered.Field, [Email.Address])] = [
                 (.to, letter.to), (.cc, letter.cc ?? []), (.bcc, letter.bcc ?? []),
             ]
             for (field, listed) in fields {
                 for address in listed where !addresses.contains(where: { $0.matches(address) }) {
                     addresses.append(address)
-                    paths.append(.mailbox(try Self.mailbox(address, in: field)))
+                    recipients.append(.init(.mailbox(try Self.mailbox(address, in: field))))
                 }
             }
 
             let content = SMTP.Content(try Mail.bytes(of: letter))
 
+            let envelope: IETF.RFC.`5321`.Envelope
+            do throws(IETF.RFC.`5321`.Envelope.Error) {
+                envelope = try IETF.RFC.`5321`.Envelope(from: .mailbox(sender), to: recipients)
+            } catch {
+                return Mail.Delivery(accepted: [], refused: [])
+            }
+
             let answers: [SMTP.Recipient]
             do throws(SMTP.Error) {
-                answers = try await send(SMTP.Letter(from: .mailbox(sender), to: paths, content)).recipients
+                answers = try await send(SMTP.Letter(envelope, content)).recipients
             } catch {
                 guard case .undeliverable(let refused) = error else { throw Mail.Undelivered(error) }
                 answers = refused
