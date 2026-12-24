@@ -11,15 +11,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/mail", branch: "main")`
 - `.product(name: "Mail", package: "mail")`
 - `.product(name: "Mail Outbox", package: "mail")`
+- `.product(name: "Mail SMTP", package: "mail")`, which needs `traits: ["SMTP"]` on the `.package` line
 
 ## Products
 
 - `Mail` (library)
 - `Mail Outbox` (library)
+- `Mail SMTP` (library)
 
 ## Traits
 
 - `FileSystem`
+- `SMTP`
 
 ## Platforms
 

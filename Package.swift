@@ -14,21 +14,30 @@ let package = Package(
     products: [
         .library(name: "Mail", targets: ["Mail"]),
         .library(name: "Mail Outbox", targets: ["Mail Outbox"]),
+        .library(name: "Mail SMTP", targets: ["Mail SMTP"]),
     ],
     traits: [
-        .trait(name: "FileSystem", description: "Mail Outbox: the sender that writes .eml files, over file-system")
+        .trait(name: "FileSystem", description: "Mail Outbox: the sender that writes .eml files, over file-system"),
+        .trait(name: "SMTP", description: "Mail SMTP: the sender that hands letters to a mail server, over smtp"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/email", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main", traits: ["Coder"]),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-2045", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5321", branch: "main"),
+        .package(url: "https://github.com/rule-codes/smtp", branch: "main"),
+        .package(url: "https://github.com/rule-codes/stream", branch: "main"),
     ],
     targets: [
         .target(
             name: "Mail",
             dependencies: [
+                .product(name: "Byte", package: "byte"),
                 .product(name: "Email", package: "email"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Interface", package: "interface"),
             ]
         ),
@@ -36,8 +45,28 @@ let package = Package(
             name: "Mail Outbox",
             dependencies: [
                 .target(name: "Mail"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["FileSystem"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["FileSystem"])),
+            ]
+        ),
+        .target(
+            name: "Mail SMTP",
+            dependencies: [
+                .target(name: "Mail"),
+                .product(name: "IETF RFC 5321", package: "ietf-rfc-5321", condition: .when(traits: ["SMTP"])),
+                .product(name: "SMTP", package: "smtp", condition: .when(traits: ["SMTP"])),
+                .product(name: "Stream", package: "stream", condition: .when(traits: ["SMTP"])),
+            ]
+        ),
+        .testTarget(
+            name: "Mail SMTP Tests",
+            dependencies: [
+                .target(name: "Mail SMTP"),
+                .product(name: "IETF RFC 2045", package: "ietf-rfc-2045", condition: .when(traits: ["SMTP"])),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["SMTP"])),
+                .product(name: "SMTP", package: "smtp", condition: .when(traits: ["SMTP"])),
+                .product(name: "SMTP Test Support", package: "smtp", condition: .when(traits: ["SMTP"])),
+                .product(name: "Stream", package: "stream", condition: .when(traits: ["SMTP"])),
+                .product(name: "Stream Test Support", package: "stream", condition: .when(traits: ["SMTP"])),
             ]
         ),
         .testTarget(

@@ -1,7 +1,6 @@
 #if FileSystem
     public import Mail
     public import File_System
-    import IETF_RFC_5322
 
     extension Mail.Sender {
 
@@ -42,17 +41,7 @@
 
         @discardableResult
         func write(_ letter: Email) throws(Mail.Undelivered) -> File.Path {
-            let message: IETF.RFC.`5322`.Message
-            do throws(Email.Conversion.Error) {
-                message = try IETF.RFC.`5322`.Message(from: letter)
-            } catch {
-                switch error {
-                case .header: throw .unsupported(.headers)
-                case .address, .contentType, .message, .messageID: throw .refused(reason: nil)
-                }
-            }
-            var bytes: [Byte] = []
-            IETF.RFC.`5322`.Message.serialize(message, into: &bytes)
+            let bytes = try Mail.bytes(of: letter)
 
             do throws(File.System.Create.Directory.Error) {
                 try File.System.Create.Directory.create(at: folder, intermediates: true ? .created : .required)
