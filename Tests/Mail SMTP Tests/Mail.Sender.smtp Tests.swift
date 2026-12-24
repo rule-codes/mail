@@ -130,8 +130,10 @@
         }
 
         @Test func `a delivery says for each refused recipient why and whether to try again`() async throws {
-            let server = SMTP.Server(refusals: ["bob@mail.test": "550 no", "cas@mail.test": "450 later"])
-            let letter = try letter(to: ["ann@mail.test", "bob@mail.test", "cas@mail.test"])
+            let server = SMTP.Server(
+                refusals: ["bob@mail.test": "550 no", "cas@mail.test": "450 later", "dee@mail.test": "552 too many"]
+            )
+            let letter = try letter(to: ["ann@mail.test", "bob@mail.test", "cas@mail.test", "dee@mail.test"])
             let ends = Stream.Memory.pair()
             var end: Stream.Memory.Duplex? = ends.second
             async let visit = server.serve(&end)
@@ -144,8 +146,15 @@
                 delivery.refused == [
                     .init(address: try address("bob@mail.test"), reason: .refused(reason: "550 no"), retry: .pointless),
                     .init(address: try address("cas@mail.test"), reason: .unavailable, retry: .sensible),
+                    .init(address: try address("dee@mail.test"), reason: .unavailable, retry: .sensible),
                 ]
             )
+        }
+
+        @Test func `552 to every recipient leaves the letter to be sent again`() async throws {
+            let server = SMTP.Server(refusals: ["ann@mail.test": "552 too many recipients"])
+            let (undelivered, _) = try await run(server) { await failure(of: try letter(), by: $0) }
+            #expect(undelivered == .unavailable)
         }
 
         @Test(arguments: [
