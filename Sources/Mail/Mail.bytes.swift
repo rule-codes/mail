@@ -10,7 +10,7 @@ extension Mail {
             message = try IETF.RFC.`5322`.Message(from: letter)
         } catch {
             switch error {
-            case .header: throw .unsupported(.headers)
+            case .header, .headerField: throw .unsupported(.headers)
             case .address, .contentType, .message, .messageID: throw .refused(reason: nil)
             }
         }
