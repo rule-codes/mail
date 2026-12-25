@@ -58,6 +58,14 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "Mail Tests",
+            dependencies: [
+                .target(name: "Mail"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+            ]
+        ),
+        .testTarget(
             name: "Mail SMTP Tests",
             dependencies: [
                 .target(name: "Mail SMTP"),
