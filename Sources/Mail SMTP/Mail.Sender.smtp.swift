@@ -38,7 +38,7 @@
                     let client = try await open()
                     let result = await Self.result(of: input.letter, by: client)
                     await client.quit()
-                    try result.get()
+                    if case .failure(let undelivered) = result { throw undelivered }
                 },
                 sendLetters: { input in
                     guard !input.letters.isEmpty else { return [] }

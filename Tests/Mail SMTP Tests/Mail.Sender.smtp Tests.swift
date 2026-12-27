@@ -251,4 +251,96 @@
             #expect(visit.letters.isEmpty)
         }
     }
+
+    extension `Mail.Sender.smtp Tests` {
+
+        @Test func `a batch without letters opens no connection`() async throws {
+            let sender = Mail.Sender.smtp(
+                as: try .init("home.test"),
+                security: .none,
+                connect: { () throws(Mail.Undelivered) -> Stream.Memory.Duplex in
+                    Issue.record("a connection was opened")
+                    throw .unavailable
+                }
+            )
+            #expect(await sender.send([]).isEmpty)
+        }
+
+        @Test func `a password the server refuses ends the visit before any letter`() async throws {
+            let server = SMTP.Server(extensions: ["AUTH PLAIN"], passwords: ["me": "s3cret-word"])
+            let credential = SMTP.Credential.password(user: try .init("me"), try .init("another-word"))
+            let (undelivered, visit) = try await run(server, credential: credential, exposure: .anywhere) {
+                await failure(of: try letter(), by: $0)
+            }
+            guard case .refused(let reason?) = undelivered else {
+                Issue.record("expected a refusal, not \(Swift.String(describing: undelivered))")
+                return
+            }
+            #expect(reason.hasPrefix("535 "))
+            #expect(visit.letters.isEmpty)
+            #expect(visit.commands.last == "QUIT")
+        }
+
+        @Test func `a sender the server cannot be given is unsupported in its field`() async throws {
+            let letter = try Email(
+                to: [address("ann@mail.test")],
+                from: address("jürgen@home.test"),
+                date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200),
+                subject: "Hello",
+                body: .text("Good day.")
+            )
+            let (undelivered, _) = try await run { await failure(of: letter, by: $0) }
+            #expect(undelivered == .unsupported(.from))
+        }
+
+        @Test func `a refused letter still ends the visit`() async throws {
+            let server = SMTP.Server(refusals: ["ann@mail.test": "550 no"])
+            let (_, visit) = try await run(server) { await failure(of: try letter(), by: $0) }
+            #expect(visit.commands.last == "QUIT")
+        }
+    }
+
+    @Suite
+    struct `Mail.Delivery Tests` {
+
+        private static func refusal(_ text: Swift.String, _ reason: Mail.Undelivered, _ retry: SMTP.Retry) throws -> Mail.Delivery.Refusal {
+            .init(address: try address(text), reason: reason, retry: retry)
+        }
+
+        @Test func `a delivery to everyone has nothing undelivered`() throws {
+            #expect(Mail.Delivery(accepted: [try address("ann@mail.test")], refused: []).undelivered == nil)
+        }
+
+        @Test func `a delivery to some names whom the letter did not reach, and who may get it later`() throws {
+            let delivery = Mail.Delivery(
+                accepted: [try address("ann@mail.test")],
+                refused: [
+                    try Self.refusal("bob@mail.test", .unavailable, .sensible),
+                    try Self.refusal("cas@mail.test", .refused(reason: "550 no"), .pointless),
+                    try Self.refusal("dee@mail.test", .refused(reason: nil), .pointless),
+                ]
+            )
+            #expect(
+                delivery.undelivered
+                    == .refused(
+                        reason: "taken for ann@mail.test, refused bob@mail.test for now; cas@mail.test: 550 no; dee@mail.test for now"
+                    )
+            )
+        }
+
+        @Test func `a delivery to nobody that may succeed later is unavailable`() throws {
+            let delivery = Mail.Delivery(
+                accepted: [],
+                refused: [
+                    try Self.refusal("bob@mail.test", .refused(reason: "550 no"), .pointless),
+                    try Self.refusal("cas@mail.test", .unavailable, .sensible),
+                ]
+            )
+            #expect(delivery.undelivered == .unavailable)
+        }
+
+        @Test func `a letter larger than the server takes is refused with the limit`() {
+            #expect(Mail.Undelivered(SMTP.Error.oversized(limit: 10)) == .refused(reason: "larger than the 10 bytes the server takes"))
+        }
+    }
 #endif

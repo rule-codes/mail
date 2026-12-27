@@ -44,21 +44,21 @@
             let bytes = try Mail.bytes(of: letter)
 
             do throws(File.System.Create.Directory.Error) {
-                try File.System.Create.Directory.create(at: folder, intermediates: true ? .created : .required)
+                try File.System.Create.Directory.create(at: folder, intermediates: .created)
             } catch {
                 throw .unavailable
             }
 
             let name = File.Path.Component(unchecked: "Letter.eml")
             let options = File.System.Write.Atomic.Options(strategy: .noClobber)
-            var number = 1
+            var number = Cardinal.one
             while true {
-                let file = folder / name.numbered(Cardinal(UInt(clamping: number)))
+                let file = folder / name.numbered(number)
                 do throws(File.System.Write.Atomic.Error) {
                     try File.System.Write.Atomic.write(bytes.span, to: file, options: options)
                     return file
                 } catch  where error.isDestinationExists {
-                    number += 1
+                    number = number.add.saturating(.one)
                 } catch {
                     throw .unavailable
                 }

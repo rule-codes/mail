@@ -20,4 +20,25 @@ struct `Mail.bytes Tests` {
         #expect(text.contains("Good day."))
         #expect(!text.contains("hidden@example.com"))
     }
+
+    private func letter(_ name: IETF.RFC.`5322`.Header.Name, _ value: Swift.String) throws -> Email {
+        try Email(
+            to: [Email.Address("person@example.com")],
+            from: Email.Address("sender@example.com"),
+            date: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 1_609_459_200),
+            subject: "Hello",
+            body: .text("Good day."),
+            additionalHeaders: [IETF.RFC.`5322`.Header(name: name, value: try .init(value))]
+        )
+    }
+
+    @Test func `a header that its own field cannot read is unsupported`() throws {
+        let letter = try letter(.sender, "no address")
+        #expect(throws: Mail.Undelivered.unsupported(.headers)) { try Mail.bytes(of: letter) }
+    }
+
+    @Test func `a message identifier that is none refuses the letter`() throws {
+        let letter = try letter(.messageId, "no identifier")
+        #expect(throws: Mail.Undelivered.refused(reason: nil)) { try Mail.bytes(of: letter) }
+    }
 }
