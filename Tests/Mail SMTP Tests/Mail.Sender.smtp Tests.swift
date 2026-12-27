@@ -192,6 +192,7 @@
             #expect(results.map { if case .success = $0 { true } else { false } } == [true, false, true])
             #expect(visit.letters.count == 2)
             #expect(visit.commands.filter { $0.hasPrefix("EHLO") }.count == 1)
+            #expect(visit.commands.last == "QUIT")
         }
 
         @Test func `an unreachable server fails every letter of a batch`() async throws {

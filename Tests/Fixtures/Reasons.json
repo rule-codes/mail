@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/Mail SMTP/SMTP.Client.mailbox.swift SMTP.Client.deliver unrun",
+    "digest": "753224cdec71bb9b",
+    "claim": "unreachable",
+    "reason": "Envelope.init throws only noRecipients, for an empty list. Email.init refuses a letter without an address in to, the first address of to is always appended to addresses, for nothing stands there yet that it could match, and with it a recipient, or mailbox(_:in:) has thrown before. The compiler asks for the catch.",
+    "writer": 9627
+  }
+]
