@@ -38,10 +38,10 @@ extension Mail {
             }
             guard let sender = letter.from.rfc5322 else { throw .unsupported(.from) }
             from = sender.description
-            to = letter.to.map(\.description)
+            to = letter.to.map { $0.description }
             subject = letter.subject
-            cc = letter.cc.map { $0.map(\.description) }
-            bcc = letter.bcc.map { $0.map(\.description) }
+            cc = letter.cc.map { $0.map { $0.description } }
+            bcc = letter.bcc.map { $0.map { $0.description } }
             replyTo = letter.replyTo.map { [$0.description] }
             self.headers = headers.isEmpty ? nil : headers
         }
