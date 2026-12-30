@@ -51,6 +51,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 ### Mail
 
 - `Mail` (enum)
+- `Mail.Fields` (struct)
 - `Mail.Sender` (struct)
 - `Mail.Sender.Interface` (protocol)
 - `Mail.Undelivered` (enum)
