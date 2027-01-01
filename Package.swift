@@ -30,6 +30,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-5321", branch: "main"),
         .package(url: "https://github.com/rule-codes/smtp", branch: "main"),
         .package(url: "https://github.com/rule-codes/stream", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -75,6 +76,7 @@ let package = Package(
                 .product(name: "SMTP Test Support", package: "smtp", condition: .when(traits: ["SMTP"])),
                 .product(name: "Stream", package: "stream", condition: .when(traits: ["SMTP"])),
                 .product(name: "Stream Test Support", package: "stream", condition: .when(traits: ["SMTP"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["SMTP"])),
             ]
         ),
         .testTarget(
@@ -84,6 +86,7 @@ let package = Package(
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["FileSystem"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["FileSystem"])),
                 .product(name: "File System Test Support", package: "file-system", condition: .when(traits: ["FileSystem"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["FileSystem"])),
             ]
         ),
     ],

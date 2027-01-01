@@ -61,7 +61,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `SMTP.Client.deliver(_:) sends a letter to a server in memory`() async throws {
             let letter = try Email(
                 to: [try Email.Address("ann@mail.test")],

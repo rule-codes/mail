@@ -2,6 +2,7 @@
     import File_System
     import File_System_Test_Support
     import Mail_Outbox
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import IETF_RFC_5322
@@ -16,7 +17,7 @@
         )
     }
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Mail.Sender+Outbox Tests` {
 
         @Test func `letters sent through the outbox appear as numbered files and never overwrite`() async throws {

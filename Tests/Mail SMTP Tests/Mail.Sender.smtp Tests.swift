@@ -5,6 +5,7 @@
     import Stream
     import Stream_Test_Support
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import IETF_RFC_2045
@@ -85,7 +86,7 @@
         try addresses.map { .mailbox(try .init($0)) }
     }
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Mail.Sender.smtp Tests` {
 
         @Test func `a letter reaches the server with its subject and both lines`() async throws {
