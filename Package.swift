@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "Mail", targets: ["Mail"]),
         .library(name: "Mail Outbox", targets: ["Mail Outbox"]),
         .library(name: "Mail SMTP", targets: ["Mail SMTP"]),
+        .library(name: "Mail Test Support", targets: ["Mail Test Support"]),
     ],
     traits: [
         .trait(name: "FileSystem", description: "Mail Outbox: the sender that writes .eml files, over file-system"),
@@ -58,10 +59,19 @@ let package = Package(
                 .product(name: "Stream", package: "stream", condition: .when(traits: ["SMTP"])),
             ]
         ),
+        .target(
+            name: "Mail Test Support",
+            dependencies: [
+                .target(name: "Mail"),
+                .product(name: "Email", package: "email"),
+            ]
+        ),
         .testTarget(
             name: "Mail Tests",
             dependencies: [
                 .target(name: "Mail"),
+                .target(name: "Mail Test Support"),
+                .product(name: "Email", package: "email"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
             ]
